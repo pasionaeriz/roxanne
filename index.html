@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To the Love of My Life - Roxanne </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe6f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            padding-top: 200px;
+        }
+
+        /* Floating flowers decoration */
+        .flowers-top {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Envelope Section */
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            overflow: visible;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.5/1;
+            background: #c92a2a;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #c92a2a;
+            transform-origin: top;
+            transition: transform 1.2s ease;
+            z-index: 3;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .letter {
+            position: absolute;
+            top: 80%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            background: #fef8e8;
+            border-radius: 10px;
+            padding: 30px 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: all 1.5s ease;
+            z-index: 2;
+            opacity: 0;
+            clip-path: inset(0 0 100% 0);
+        }
+
+        .envelope.open .letter {
+            top: -150%;
+            opacity: 1;
+            clip-path: inset(0 0 0 0);
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .letter-title {
+            font-size: 14px;
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+
+        .letter-name {
+            font-size: 36px;
+            color: #c92a2a;
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        .photo-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background: #ddd;
+            overflow: hidden;
+            border: 4px solid #c92a2a;
+        }
+
+        .photo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .click-note {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            font-style: italic;
+            margin-top: 15px;
+        }
+
+        /* Message Screen */
+        .message-screen {
+            display: none;
+            text-align: center;
+            background: #fef8e8;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .message-screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .message-title {
+            font-size: 32px;
+            color: #c92a2a;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .message-text {
+            color: #5a3e2b;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .continue-btn {
+            background: #c92a2a;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .continue-btn:hover {
+            background: #a12323;
+            transform: scale(1.05);
+        }
+
+        /* Question Screen */
+        .question-screen {
+            display: none;
+            text-align: center;
+            background: #fef8e8;
+            padding: 50px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .question-screen.active {
+            display: block;
+        }
+
+        /* Flowers Screen */
+        .flowers-screen {
+            display: none;
+            text-align: center;
+            background: #fef8e8;
+            padding: 50px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .flowers-screen.active {
+            display: block;
+        }
+
+        .flowers-decoration-top {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 35px;
+            pointer-events: none;
+        }
+
+        .flowers-decoration-bottom {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 35px;
+            pointer-events: none;
+        }
+
+        .flowers-card {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 40px 30px;
+            border-radius: 15px;
+            border: 3px solid #ffb3c1;
+        }
+
+        .flowers-title {
+            font-size: 38px;
+            color: #c92a2a;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .flowers-text {
+            color: #5a3e2b;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 17px;
+        }
+
+        .flower-bouquet {
+            margin: 30px 0;
+        }
+
+        .bouquet-image {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .bouquet-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .gift-box {
+            font-size: 60px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .flower-decoration {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            pointer-events: none;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: #8b4513;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .question-main {
+            font-size: 56px;
+            color: #c92a2a;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        .heart-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            display: block;
+        }
+
+        .heart-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            font-size: 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+
+        .btn-yes {
+            background: #c92a2a;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background: #a12323;
+            transform: scale(1.1);
+        }
+
+        .btn-no {
+            background: #fff;
+            color: #c92a2a;
+            border: 2px solid #c92a2a;
+            position: relative;
+        }
+
+        .btn-no:hover {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            background: #fef8e8;
+            padding: 60px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .success-screen.active {
+            display: block;
+        }
+
+        .success-screen h1 {
+            font-size: 48px;
+            color: #c92a2a;
+            margin-bottom: 20px;
+        }
+
+        .success-screen p {
+            font-size: 20px;
+            color: #5a3e2b;
+            line-height: 1.8;
+        }
+
+        .hearts-animation {
+            font-size: 40px;
+            margin: 30px 0;
+            animation: float 3s ease infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Falling hearts background */
+        .falling-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 0;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+                padding-top: 180px;
+            }
+
+            .envelope-wrapper {
+                max-width: 350px;
+            }
+
+            .letter-name {
+                font-size: 24px;
+            }
+
+            .letter-title {
+                font-size: 12px;
+            }
+
+            .photo-circle {
+                width: 100px;
+                height: 100px;
+            }
+
+            .letter {
+                padding: 20px 15px;
+            }
+
+            .message-screen {
+                padding: 30px 20px;
+            }
+
+            .message-title {
+                font-size: 26px;
+            }
+
+            .message-text {
+                font-size: 14px;
+                margin-bottom: 20px;
+            }
+
+            .continue-btn {
+                padding: 10px 30px;
+                font-size: 14px;
+            }
+
+            .question-screen {
+                padding: 40px 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+
+            .question-main {
+                font-size: 36px;
+                margin-bottom: 30px;
+            }
+
+            .heart-icon {
+                width: 90px;
+                height: 90px;
+            }
+
+            .flower-decoration {
+                font-size: 35px;
+                top: -35px;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .flowers-screen {
+                padding: 40px 20px;
+            }
+
+            .flowers-card {
+                padding: 30px 20px;
+            }
+
+            .flowers-title {
+                font-size: 28px;
+                margin-bottom: 20px;
+            }
+
+            .flowers-text {
+                font-size: 15px;
+            }
+
+            .flowers-decoration-top,
+            .flowers-decoration-bottom {
+                font-size: 25px;
+            }
+
+            .bouquet-image {
+                max-width: 280px;
+            }
+
+            .click-note {
+                font-size: 11px;
+            }
+
+            .flowers-top {
+                font-size: 30px;
+                top: 110px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .envelope-wrapper {
+                max-width: 300px;
+            }
+
+            .letter-name {
+                font-size: 20px;
+            }
+
+            .question-main {
+                font-size: 32px;
+            }
+
+            .flowers-title {
+                font-size: 24px;
+            }
+
+            .btn {
+                padding: 10px 25px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Envelope Screen -->
+        <div id="envelopeScreen">
+            <div class="flowers-top">🌸🌺🌸</div>
+            <div class="envelope-wrapper" onclick="openEnvelope()">
+                <div class="envelope" id="envelope">
+                    <div class="letter">
+                        <div class="letter-header">
+                            <div class="letter-title">To the love of my life</div>
+                            <div class="letter-name">Roxaneee</div>
+                        </div>
+                        <div class="photo-circle">
+                            <img src="photo.jpg" alt="">
+                        </div>
+                    </div>
+                    <div class="envelope-flap"></div>
+                </div>
+                <div class="click-note">( click mo yung envelope para mag bukas )</div>
+            </div>
+        </div>
+
+        <!-- Message Screen -->
+        <div id="messageScreen" class="message-screen">
+            <h2 class="message-title">My Dearest Baby,</h2>
+            <p class="message-text">
+                I just wanted to take a moment to tell you how much you mean to me. 
+                Being around you makes everything feel lighter, and every conversation, 
+                laugh, and quiet moment we share is something I truly treasure.
+            </p>
+            <p class="message-text">
+                So before this day goes any further, I want you to know that it 
+                wouldn't mean a lot to me to have the chance to spend Valentine's Day with you. 
+                With that said, I just have one small yet perfect question I've been 
+                wanting to ask you
+            </p>
+            <button class="continue-btn" onclick="showQuestion()">continue</button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="questionScreen" class="question-screen">
+            <div class="flower-decoration">🌹🌸🌹</div>
+            <div class="heart-icon">
+                <img src="heart.gif" alt="Heart">
+            </div>
+            <div class="question-text">WILL YOU BE MY</div>
+            <div class="question-main">Valentine?</div>
+            <div class="buttons">
+                <button class="btn btn-yes" onclick="sayYes()">YES</button>
+                <button class="btn btn-no" onclick="sayNo()">NO</button>
+            </div>
+        </div>
+
+        <!-- Flowers Screen -->
+        <div id="flowersScreen" class="flowers-screen">
+            <div class="flowers-decoration-top">🌹 🌸 🌺 🌹</div>
+            <div class="flowers-card">
+                <h2 class="flowers-title">Flowers for my Valentine</h2>
+                <p class="flowers-text">
+                    hehe thank you babyy q I love you so mucchhhh<br>
+                    MAHAL NA MAHAL NA MAHAL KITA BABY PROMISES AND WAG MO Q IIWAN HA
+                </p>
+                <div class="flower-bouquet">
+                    <div class="bouquet-image">
+                        <img src="flowers.png" alt="Flowers for my Valentine">
+                    </div>
+                </div>
+            </div>
+            <div class="flowers-decoration-bottom">🌹 🌺 🌸 🌹</div>
+        </div>
+    </div>
+
+    <div class="falling-hearts" id="fallingHearts"></div>
+
+    <script>
+        let envelopeOpened = false;
+
+        function openEnvelope() {
+            if (!envelopeOpened) {
+                document.getElementById('envelope').classList.add('open');
+                envelopeOpened = true;
+                
+                setTimeout(() => {
+                    document.getElementById('envelopeScreen').style.display = 'none';
+                    document.getElementById('messageScreen').classList.add('active');
+                }, 5500);
+            }
+        }
+
+        function showQuestion() {
+            document.getElementById('messageScreen').classList.remove('active');
+            document.getElementById('questionScreen').classList.add('active');
+        }
+
+        function sayYes() {
+            document.getElementById('questionScreen').classList.remove('active');
+            document.getElementById('flowersScreen').classList.add('active');
+            createFallingHearts();
+        }
+
+        function sayNo() {
+            const noBtn = event.target;
+            const messages = [
+                "totoo k b",
+                "sak8",
+                "ayaw m b tlg",
+                "baby skt",
+                "yes m n yn"
+            ];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            // Make the NO button move randomly
+            const container = noBtn.parentElement;
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            const maxX = containerRect.width - btnRect.width - 100;
+            const maxY = 100;
+            
+            const randomX = Math.random() * maxX - maxX/2;
+            const randomY = Math.random() * maxY - maxY/2;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Show message
+            alert(randomMessage);
+        }
+
+        function createFallingHearts() {
+            const container = document.getElementById('fallingHearts');
+            const heartSymbols = ['❤️', '💕', '💖', '💗', '💝'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 8000);
+                }, i * 200);
+            }
+        }
+
+        // Add some interactivity to the NO button
+        document.addEventListener('DOMContentLoaded', function() {
+            // Optional: Add background music
+            // Uncomment below and add your music file
+            // const music = new Audio('your-romantic-song.mp3');
+            // music.loop = true;
+            // document.body.addEventListener('click', () => music.play(), { once: true });
+        });
+    </script>
+</body>
+</html>
